@@ -25,21 +25,16 @@ The local development server is configured for:
 
 - Editorial landing page for Entangled Space
 - Snail Factor visualization and keyboard prototype
-- Waitlist form wired for function-based submission
+- Waitlist and contact forms posting to mycelium, with an ALTCHA captcha
 - Contact dialog with query-param access
 - Local HTTPS dev setup aligned with the Plantasia Space environment
 
 ## Forms
 
-Form submission is prepared for DigitalOcean function endpoints via:
+The waiting list and contact forms post straight to mycelium (PLA-782):
+`https://api.plantasia.space/v1/forms/public/entangled-space-waiting-list` and
+`.../entangled-space-contact` in the build, `https://dev-api.local.plantasia.space/...` under
+`vite` (set in `src/features/landing/forms.ts`, no env variable).
 
-- `VITE_FORMS_API_BASE_URL`
-
-Frontend requests append:
-
-- `/submit-waiting-list`
-- `/submit-contact-form`
-
-Set `VITE_FORMS_API_BASE_URL` in local/deployment environment configuration.
-
-Use the public web function URL from the browser. Do not use the legacy authenticated action endpoint from the frontend, and do not commit secrets or private function credentials to the repo.
+Each submission carries the anti-spam `check` block and an ALTCHA `captchaToken`, solved in the
+browser against a challenge from `.../entangled-space-captcha`. No secret is ever in the browser.

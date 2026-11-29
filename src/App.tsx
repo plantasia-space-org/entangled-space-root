@@ -30,6 +30,7 @@ import {
 import {
   buildFormCheck,
   emailPattern,
+  formPaths,
   postFormJson,
   type FormStatus,
 } from "@/features/landing/forms"
@@ -64,6 +65,8 @@ const pageNavItems = navigationSections.filter(
   (section): section is NavigationPageItem => "href" in section
 )
 
+const captchaRequiredMessage = "Please confirm you're not a bot."
+
 export function App() {
   const { resolvedTheme, setTheme } = useTheme()
   const isDark = resolvedTheme === "dark"
@@ -81,6 +84,9 @@ export function App() {
   // honeypot-field.tsx.
   const waitlistTrapRef = useRef<HTMLInputElement>(null)
   const waitlistInteracted = useRef(false)
+  // The captcha solution, one per submission (PLA-782).
+  const waitlistCaptcha = useRef<string | null>(null)
+  const [waitlistCaptchaReset, setWaitlistCaptchaReset] = useState(0)
   const [waitlistStatus, setWaitlistStatus] = useState<FormStatus>({
     type: "idle",
   })
@@ -89,6 +95,8 @@ export function App() {
   const [contactMessage, setContactMessage] = useState("")
   const contactTrapRef = useRef<HTMLInputElement>(null)
   const contactInteracted = useRef(false)
+  const contactCaptcha = useRef<string | null>(null)
+  const [contactCaptchaReset, setContactCaptchaReset] = useState(0)
   const [contactStatus, setContactStatus] = useState<FormStatus>({
     type: "idle",
   })
@@ -184,10 +192,15 @@ export function App() {
       return
     }
 
+    if (!waitlistCaptcha.current) {
+      setWaitlistStatus({ type: "error", message: captchaRequiredMessage })
+      return
+    }
+
     setWaitlistStatus({ type: "submitting" })
 
     try {
-      await postFormJson("/submit-waiting-list", {
+      await postFormJson(formPaths.waitingList, {
         locale: "en",
         source: {
           app: "entangled-space-web",
@@ -200,6 +213,7 @@ export function App() {
           waitlistTrapRef.current?.value ?? "",
           waitlistInteracted.current
         ),
+        captchaToken: waitlistCaptcha.current,
       })
 
       setWaitlistEmail("")
@@ -214,6 +228,10 @@ export function App() {
         message:
           error instanceof Error ? error.message : "Unable to submit form",
       })
+    } finally {
+      // Spent either way: the server claims a solution on first use.
+      waitlistCaptcha.current = null
+      setWaitlistCaptchaReset((n) => n + 1)
     }
   }
 
@@ -242,10 +260,15 @@ export function App() {
       return
     }
 
+    if (!contactCaptcha.current) {
+      setContactStatus({ type: "error", message: captchaRequiredMessage })
+      return
+    }
+
     setContactStatus({ type: "submitting" })
 
     try {
-      await postFormJson("/submit-contact-form", {
+      await postFormJson(formPaths.contact, {
         locale: "en",
         source: {
           app: "entangled-space-web",
@@ -262,6 +285,7 @@ export function App() {
           contactTrapRef.current?.value ?? "",
           contactInteracted.current
         ),
+        captchaToken: contactCaptcha.current,
       })
 
       setContactName("")
@@ -278,6 +302,9 @@ export function App() {
         message:
           error instanceof Error ? error.message : "Unable to submit form",
       })
+    } finally {
+      contactCaptcha.current = null
+      setContactCaptchaReset((n) => n + 1)
     }
   }
 
@@ -427,6 +454,10 @@ export function App() {
           email={waitlistEmail}
           status={waitlistStatus}
           trapRef={waitlistTrapRef}
+          captchaResetKey={waitlistCaptchaReset}
+          onCaptchaToken={(token) => {
+            waitlistCaptcha.current = token
+          }}
           onInteract={() => {
             waitlistInteracted.current = true
           }}
@@ -447,6 +478,10 @@ export function App() {
         email={contactEmail}
         message={contactMessage}
         trapRef={contactTrapRef}
+        captchaResetKey={contactCaptchaReset}
+        onCaptchaToken={(token) => {
+          contactCaptcha.current = token
+        }}
         status={contactStatus}
         onInteract={() => {
           contactInteracted.current = true

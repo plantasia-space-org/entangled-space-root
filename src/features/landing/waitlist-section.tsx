@@ -2,6 +2,7 @@ import type { RefObject } from "react"
 
 import { Button } from "@/components/ui/button"
 
+import { CaptchaField } from "@/features/landing/captcha-field"
 import type { FormStatus } from "@/features/landing/forms"
 import { getStatusMessage } from "@/features/landing/forms"
 import { HoneypotField } from "@/features/landing/honeypot-field"
@@ -10,6 +11,8 @@ type WaitlistSectionProps = {
   email: string
   status: FormStatus
   trapRef: RefObject<HTMLInputElement | null>
+  captchaResetKey: number
+  onCaptchaToken: (token: string | null) => void
   onEmailChange: (value: string) => void
   onInteract: () => void
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void
@@ -19,6 +22,8 @@ export function WaitlistSection({
   email,
   status,
   trapRef,
+  captchaResetKey,
+  onCaptchaToken,
   onEmailChange,
   onInteract,
   onSubmit,
@@ -46,27 +51,33 @@ export function WaitlistSection({
             </div>
           ) : (
             <form
-              className="relative mx-auto mt-10 flex max-w-xl flex-col gap-3 sm:flex-row"
+              className="relative mx-auto mt-10 flex max-w-xl flex-col gap-3"
               onSubmit={onSubmit}
               onFocusCapture={onInteract}
               onInputCapture={onInteract}
             >
-              <input
-                type="email"
-                name="email"
-                placeholder="your@email.com"
-                autoComplete="email"
-                value={email}
-                onChange={(event) => onEmailChange(event.target.value)}
-                className="min-w-0 flex-1 border border-border bg-background px-5 py-3 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground focus:border-foreground sm:h-11"
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="your@email.com"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => onEmailChange(event.target.value)}
+                  className="min-w-0 flex-1 border border-border bg-background px-5 py-3 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground focus:border-foreground sm:h-11"
+                />
+                <Button
+                  type="submit"
+                  className="px-6 sm:h-11"
+                  disabled={status.type === "submitting"}
+                >
+                  {status.type === "submitting" ? "Submitting..." : "Notify me"}
+                </Button>
+              </div>
+              <CaptchaField
+                onToken={onCaptchaToken}
+                resetKey={captchaResetKey}
               />
-              <Button
-                type="submit"
-                className="px-6 sm:h-11"
-                disabled={status.type === "submitting"}
-              >
-                {status.type === "submitting" ? "Submitting..." : "Notify me"}
-              </Button>
               {/* Last, so `space-y` and `gap` rules never treat it as the
                   first child and shift the visible fields. */}
               <HoneypotField id="waitlist-subject" inputRef={trapRef} />
