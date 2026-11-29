@@ -84,6 +84,8 @@ export function CaptchaField({ onToken, resetKey }: CaptchaFieldProps) {
     })
     return () => {
       cancelled = true
+      // Closing the dialog unmounts the widget: its solution goes with it.
+      onTokenRef.current(null)
     }
   }, [])
 
