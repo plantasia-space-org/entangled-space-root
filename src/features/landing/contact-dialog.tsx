@@ -11,6 +11,7 @@ import {
 
 import type { FormStatus } from "@/features/landing/forms"
 import { getStatusMessage } from "@/features/landing/forms"
+import { CaptchaField } from "@/features/landing/captcha-field"
 import { HoneypotField } from "@/features/landing/honeypot-field"
 
 type ContactDialogProps = {
@@ -20,6 +21,8 @@ type ContactDialogProps = {
   email: string
   message: string
   trapRef: RefObject<HTMLInputElement | null>
+  captchaResetKey: number
+  onCaptchaToken: (token: string | null) => void
   status: FormStatus
   onNameChange: (value: string) => void
   onEmailChange: (value: string) => void
@@ -35,6 +38,8 @@ export function ContactDialog({
   email,
   message,
   trapRef,
+  captchaResetKey,
+  onCaptchaToken,
   status,
   onNameChange,
   onEmailChange,
@@ -135,6 +140,8 @@ export function ContactDialog({
                 className="w-full resize-y border border-border bg-background px-4 py-3 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground focus:border-foreground"
               />
             </div>
+
+            <CaptchaField onToken={onCaptchaToken} resetKey={captchaResetKey} />
 
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <p

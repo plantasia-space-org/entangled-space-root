@@ -1,5 +1,16 @@
-export const formsApiBaseUrl =
-  import.meta.env.VITE_FORMS_API_BASE_URL?.replace(/\/$/, "") ?? ""
+// The forms post straight to mycelium (PLA-782), no function in between. The
+// built site talks to the production API; `vite` (local dev) to the local one
+// behind Caddy.
+export const formsApiBaseUrl = import.meta.env.DEV
+  ? "https://dev-api.local.plantasia.space/v1/forms/public"
+  : "https://api.plantasia.space/v1/forms/public"
+
+export const formPaths = {
+  waitingList: "/entangled-space-waiting-list",
+  contact: "/entangled-space-contact",
+} as const
+
+export const captchaChallengeUrl = `${formsApiBaseUrl}/entangled-space-captcha`
 
 export const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -9,7 +20,7 @@ export const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 // person never sees it, so anything in it came from a script filling every
 // input it found. `interacted` says whether anyone ever focused or typed in
 // the form, which nobody filling one in can avoid. `elapsedMs` is the time
-// between the page loading and the submit. The serverless function checks all
+// between the page loading and the submit. mycelium checks all
 // three and quietly drops the submission when it looks automated.
 //
 // The name matters: see the note in honeypot-field.tsx about keeping it clear
@@ -44,10 +55,6 @@ export type FormStatus =
   | { type: "error"; message: string }
 
 export function buildFormsApiUrl(path: string) {
-  if (!formsApiBaseUrl) {
-    throw new Error("Form submission is not configured.")
-  }
-
   return `${formsApiBaseUrl}${path}`
 }
 

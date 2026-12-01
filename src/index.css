@@ -394,3 +394,18 @@
     font-size: 9pt;
   }
 }
+
+/* The forms' captcha (PLA-782), as on plantasia.space (PLA-776). Unlayered on
+   purpose: the ALTCHA widget injects its own unlayered CSS, which beats any
+   layered utility. No side padding, so the switch lines up with the fields;
+   the focus ring sits inside the switch, so an overflow-hidden parent cannot
+   cut it; one ring only (the hidden checkbox's browser ring drew a second). */
+altcha-widget {
+  --altcha-checkbox-outline-offset: -2px;
+}
+altcha-widget .altcha-main {
+  padding-inline: 0;
+}
+altcha-widget input[type="checkbox"] {
+  outline: none;
+}
